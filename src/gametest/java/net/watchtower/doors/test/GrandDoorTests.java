@@ -1193,17 +1193,55 @@ public class GrandDoorTests {
 	public void recipesUnlockAStepAtATime(GameTestHelper helper) {
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		helper.assertTrue(unlocks(helper, player, "recipes/wood/oak_door_1x2", Items.OAK_DOOR), Component.literal("an oak door unlocks the oak Grand Door 1x2"));
-		helper.assertTrue(unlocks(helper, player, "recipes/glazed/oak_glazed_door_1x2", Items.OAK_DOOR), Component.literal("an oak door unlocks the glazed oak 1x2"));
+		helper.assertTrue(unlocks(helper, player, "recipes/glass/oak_glazed_door_1x2", Items.OAK_DOOR), Component.literal("an oak door unlocks the glazed oak 1x2"));
 		helper.assertTrue(unlocks(helper, player, "recipes/wood/oak_door_1x1", Items.OAK_TRAPDOOR), Component.literal("an oak trapdoor unlocks the oak 1x1"));
 		helper.assertTrue(!unlocks(helper, player, "recipes/wood/oak_split_door_3x2", Items.OAK_DOOR), Component.literal("the wide doors wait for the first Grand Door"));
 		helper.assertTrue(!unlocks(helper, player, "recipes/wood/spruce_door_1x2", Items.OAK_DOOR), Component.literal("an oak door unlocks no spruce door"));
 		helper.assertTrue(unlocks(helper, player, "recipes/wood/oak_split_door_3x2", door("oak_door_1x2").asItem()), Component.literal("the first Grand Door unlocks the wide ones"));
-		helper.assertTrue(unlocks(helper, player, "recipes/arched_wood/oak_arched_door_1x4", door("oak_door_1x2").asItem()), Component.literal("the first Grand Door unlocks the arched ones"));
+		helper.assertTrue(unlocks(helper, player, "recipes/wood/oak_arched_door_1x4", door("oak_door_1x2").asItem()), Component.literal("the first Grand Door unlocks the arched ones"));
 		helper.assertTrue(!unlocks(helper, player, "recipes/fences/oak_split_fence_gate_3x1", door("oak_door_1x2").asItem()), Component.literal("fence gates wait for a fence gate"));
 		helper.assertTrue(unlocks(helper, player, "recipes/fences/oak_split_fence_gate_3x1", Items.OAK_FENCE_GATE), Component.literal("an oak fence gate unlocks the wide oak fence gates"));
-		helper.assertTrue(unlocks(helper, player, "recipes/iron/iron_door_1x2", Items.IRON_DOOR), Component.literal("an iron door unlocks the iron Grand Door"));
+		helper.assertTrue(unlocks(helper, player, "recipes/stone_metal/iron_door_1x2", Items.IRON_DOOR), Component.literal("an iron door unlocks the iron Grand Door"));
 		var hint = helper.getLevel().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("granddoors", "wider_than_a_door"));
 		helper.assertTrue(hint != null && hint.value().display().isPresent(), Component.literal("the hint advancement is shown in the advancements screen"));
+		helper.succeed();
+	}
+
+	private static java.util.Optional<net.minecraft.world.item.crafting.RecipeHolder<?>> recipe(GameTestHelper helper, String name) {
+		return helper.getLevel().getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(
+			net.minecraft.core.registries.Registries.RECIPE, Identifier.fromNamespaceAndPath("granddoors", name)));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void recipesSitWithVanillasDoors(GameTestHelper helper) {
+		var door = recipe(helper, "oak_split_door_3x2").orElseThrow().value();
+		helper.assertTrue(door instanceof net.minecraft.world.item.crafting.CraftingRecipe crafting
+			&& crafting.category() == net.minecraft.world.item.crafting.CraftingBookCategory.REDSTONE,
+			Component.literal("a Grand Door's recipe is in the Redstone tab of the recipe book, with vanilla's doors"));
+		var cut = recipe(helper, "iron_arched_split_door_3x3_from_iron_split_door_3x3_stonecutting");
+		helper.assertTrue(cut.isPresent() && cut.get().value() instanceof net.minecraft.world.item.crafting.StonecutterRecipe,
+			Component.literal("the stonecutter turns an iron door into its arched twin"));
+		helper.assertTrue(recipe(helper, "cobblestone_door_3x3_from_cobblestone_split_door_3x3_stonecutting").isPresent(),
+			Component.literal("the stonecutter turns a split stone door into the one-leaf one"));
+		helper.assertTrue(recipe(helper, "oak_arched_door_1x3_from_oak_door_1x3_stonecutting").isEmpty(),
+			Component.literal("wooden doors stay on the crafting table"));
+		helper.assertTrue(recipe(helper, "iron_door_2x3_from_iron_door_1x3_stonecutting").isEmpty(),
+			Component.literal("the stonecutter never makes a door bigger"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void eachMaterialStartsACreativeRow(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.fromNamespaceAndPath("granddoors", "wood"));
+		helper.assertTrue(tab != null, Component.literal("there is a wood tab"));
+		tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess()));
+		var items = new java.util.ArrayList<>(tab.getDisplayItems());
+		helper.assertTrue(items.get(0).is(door("oak_door_1x2").asItem()), Component.literal("the wood tab opens on the oak 1x2"));
+		helper.assertTrue(items.get(18).is(door("spruce_door_1x2").asItem()), Component.literal("spruce starts the third row: oak fills two rows of nine"));
+		helper.assertTrue(items.get(items.size() - 1).is(door("warped_door_1x1").asItem()), Component.literal("the doors of one block close the tab"));
+		helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.fromNamespaceAndPath("granddoors", "arched_wood")) == null,
+			Component.literal("the arched wooden doors are in the wood tab, not a tab of their own"));
 		helper.succeed();
 	}
 }

@@ -7,7 +7,7 @@
   "entrypoints": {
     "main": ["net.watchtower.doors.test.MemoryProbe"],
     "fabric-gametest": ["net.watchtower.doors.test.GrandDoorTests"],
-    "fabric-client-gametest": ["net.watchtower.doors.test.GalleryShots"]
+    "fabric-client-gametest": ["net.watchtower.doors.test.GalleryShots", "net.watchtower.doors.test.MenuShots"]
   },
   "depends": {
     "granddoors": "*"

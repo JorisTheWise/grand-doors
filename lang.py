@@ -13,7 +13,7 @@ MATERIALS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove
              "bamboo", "crimson", "warped", "cobblestone", "stone_brick", "cobbled_deepslate", "deepslate_brick", "iron",
              "copper", "exposed_copper", "weathered_copper", "oxidized_copper",
              "waxed_copper", "waxed_exposed_copper", "waxed_weathered_copper", "waxed_oxidized_copper")
-TABS = ("wood", "arched_wood", "stone", "iron", "copper", "glazed", "tinted", "styles", "fences")
+TABS = ("wood", "glass", "styles", "stone_metal", "fences")
 
 
 def words(*names):
@@ -68,7 +68,7 @@ DUTCH = {
     "one_leaf": "één vleugel",
     "two_leaves": "twee vleugels die in het midden opengaan",
     "sneak": "Sluip tijdens het plaatsen: draait naar je toe",
-    "tabs": tabs("hout", "hout met boog", "steen", "ijzer", "koper", "met glas", "met rookglas", "huisdeuren", "hekpoorten"),
+    "tabs": tabs("hout", "met glas", "huisdeuren", "steen en metaal", "hekpoorten"),
     "hint": ("Breder dan een deur", "Leg een deur alleen in het werkveld, daarna twee of drie samen"),
 }
 
@@ -87,7 +87,7 @@ LANGUAGES = {
         "one_leaf": "ein Flügel",
         "two_leaves": "zwei Flügel, die sich in der Mitte öffnen",
         "sneak": "Beim Platzieren schleichen: öffnet sich zu dir hin",
-        "tabs": tabs("Holz", "Holz mit Bogen", "Stein", "Eisen", "Kupfer", "mit Glas", "mit Rauchglas", "Haustüren", "Zauntore"),
+        "tabs": tabs("Holz", "mit Glas", "Haustüren", "Stein und Metall", "Zauntore"),
         "hint": ("Breiter als eine Tür", "Lege eine Tür allein ins Handwerksfeld, danach zwei oder drei zusammen"),
     },
     "fr_fr": {
@@ -102,7 +102,7 @@ LANGUAGES = {
         "one_leaf": "un vantail",
         "two_leaves": "deux vantaux qui s'ouvrent au milieu",
         "sneak": "Accroupi en posant : s'ouvre vers vous",
-        "tabs": tabs("bois", "bois cintré", "pierre", "fer", "cuivre", "vitrées", "verre teinté", "portes de maison", "portillons"),
+        "tabs": tabs("bois", "vitrées", "portes de maison", "pierre et métal", "portillons"),
         "hint": ("Plus large qu'une porte", "Posez une porte seule dans la grille d'artisanat, puis deux ou trois ensemble"),
     },
     "es_es": {
@@ -118,7 +118,7 @@ LANGUAGES = {
         "one_leaf": "una hoja",
         "two_leaves": "dos hojas que se abren por el centro",
         "sneak": "Agáchate al colocarla: se abre hacia ti",
-        "tabs": tabs("madera", "madera con arco", "piedra", "hierro", "cobre", "acristaladas", "vidrio tintado", "puertas de casa", "puertas de valla"),
+        "tabs": tabs("madera", "acristaladas", "puertas de casa", "piedra y metal", "puertas de valla"),
         "hint": ("Más ancha que una puerta", "Pon una puerta sola en la cuadrícula de fabricación, y luego dos o tres juntas"),
     },
 }

@@ -80,7 +80,7 @@ def glazed(name, label, frame=None, tinted=False):
     family = wood(name, label, frame)
     glass = "minecraft:tinted_glass" if tinted else "minecraft:glass_pane"
     kind = "tinted" if tinted else "glazed"
-    family.update(noun=kind + "_door", style="glazed", kind=kind, tab=kind,
+    family.update(noun=kind + "_door", style="glazed", kind=kind, tab="glass",
                   base_recipe={"shapeless": [f"minecraft:{name}_door", glass]},
                   hatch_recipe={"shapeless": [f"minecraft:{name}_trapdoor", glass]},
                   unit=glass)
@@ -221,31 +221,40 @@ def door_name(family, width, height, split, arched):
     return f"{family['stem']}{'_arched' if named else ''}{'_split' if split else ''}_{family['noun']}_{width}x{height}"
 
 
-# Creative tabs and their English titles (lang.py has the others). tab_of() sorts every door
-# into one.
+# Creative tabs and their English titles (lang.py has the others), in the order they show.
+# tab_of() sorts every door into one; creative_key() orders a tab.
 TABS = {
     "wood": "Grand Doors: Wood",
-    "arched_wood": "Grand Doors: Arched Wood",
-    "stone": "Grand Doors: Stone",
-    "iron": "Grand Doors: Iron",
-    "copper": "Grand Doors: Copper",
-    "glazed": "Grand Doors: Glazed",
-    "tinted": "Grand Doors: Tinted Glass",
+    "glass": "Grand Doors: Glass",
     "styles": "Grand Doors: House Doors",
+    "stone_metal": "Grand Doors: Stone and Metal",
     "fences": "Grand Doors: Fence Gates",
 }
 
 
-def tab_of(family, arched):
+def tab_of(family, arched=False):
     if "tab" in family:
         return family["tab"]
     if family["style"] == "wood":
-        return "arched_wood" if arched else "wood"
+        return "wood"
     if family["style"] == "glazed":
-        return "glazed"
-    if "copper" in family["material"]:
-        return "copper"
-    return "stone" if family["style"] == "stone" else "iron"
+        return "glass"
+    return "stone_metal"
+
+
+def creative_key(family, width, height, arched, index):
+    """Where a door stands in its creative tab. A tab can leave no slot empty, so each family's
+    eighteen main sizes (heights 2 to 4, every width) fill two whole rows of nine and every
+    material starts on a row of its own. The arched doors of every family follow, then the
+    doors of one block. A stone door's arch is its only shape, so it counts as a main size.
+    """
+    if width == 1 and height == 1:
+        part = 2
+    elif arched and family["style"] != "stone":
+        part = 1
+    else:
+        part = 0
+    return (list(TABS).index(tab_of(family, arched)), part, index)
 
 
 def doors():
@@ -611,8 +620,13 @@ def main():
     door_list = []
     write(assets / "models/block/empty.json", {"textures": {"particle": block("oak_planks")}})
 
-    for family, width, height, split, arched in doors():
+    every = doors()
+    in_order = sorted(range(len(every)), key=lambda i: creative_key(every[i][0], every[i][1], every[i][2], every[i][4], i))
+    same_size = {}   # (family, width, height) -> the stone and metal doors of that size, for the stonecutter
+    for family, width, height, split, arched in (every[i] for i in in_order):
         name = door_name(family, width, height, split, arched)
+        if family["tool"] == "pickaxe":
+            same_size.setdefault((id(family), width, height), []).append(name)
         block_id = f"{MOD}:{name}"
         style = family["style"]
         textures = dict(family["textures"], particle=family["textures"]["base"])
@@ -681,11 +695,11 @@ def main():
         group = f"{MOD}_{family['stem']}_{family['noun']}"
         if "shaped" in made:
             write(data / f"recipe/{name}.json", {
-                "type": "minecraft:crafting_shaped", "category": "building", "group": group,
+                "type": "minecraft:crafting_shaped", "category": "redstone", "group": group,
                 "key": made["key"], "pattern": made["shaped"], "result": result})
         else:
             write(data / f"recipe/{name}.json", {
-                "type": "minecraft:crafting_shapeless", "category": "building", "group": group,
+                "type": "minecraft:crafting_shapeless", "category": "redstone", "group": group,
                 "ingredients": made["shapeless"], "result": result})
         write(data / f"advancement/recipes/{tab_of(family, arched)}/{name}.json", {
             "parent": "minecraft:recipes/root",
@@ -697,6 +711,19 @@ def main():
             "requirements": [["has_the_recipe", "has_the_door"]],
             "rewards": {"recipes": [block_id]},
         })
+
+    # The stonecutter turns a stone or metal door into the other shapes of its size: split or
+    # one leaf, flat or arched. Same width and height, so the cost hardly differs; a door is
+    # never cut bigger. Like vanilla's stonecutter recipes these need no unlocking.
+    cuts = 0
+    for names in same_size.values():
+        for source in names:
+            for target in names:
+                if source != target:
+                    write(data / f"recipe/{target}_from_{source}_stonecutting.json", {
+                        "type": "minecraft:stonecutting", "ingredient": f"{MOD}:{source}",
+                        "result": {"count": 1, "id": f"{MOD}:{target}"}})
+                    cuts += 1
 
     write(out / f"{MOD}_doors.json", door_list)
     write(data / "tags/item/doors.json", {"values": [f"{MOD}:{entry['name']}" for entry in door_list]})
@@ -715,7 +742,7 @@ def main():
         write(assets / f"lang/{code}.json", language_file(MOD, language, door_rows))
     for tool, blocks in mineable.items():
         write(out / f"data/minecraft/tags/block/mineable/{tool}.json", {"values": blocks})
-    print(out, len(door_list), "doors,", len(written), "block models,", sum(1 for _ in out.rglob("*.json")), "files")
+    print(out, len(door_list), "doors,", cuts, "stonecutter recipes,", len(written), "block models,", sum(1 for _ in out.rglob("*.json")), "files")
 
 
 if __name__ == "__main__":

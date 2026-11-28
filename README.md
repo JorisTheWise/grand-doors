@@ -152,8 +152,10 @@ A door that has no room does not open and makes the locked-chest sound.
 Right-click opens and closes any of them, the iron ones too. A redstone signal on any cell
 opens the door and its end closes it: a lever, button or pressure plate beside the door, or
 dust or a powered block against any of its cells. An observer looking at a cell sees the door
-open and close. The doors are in nine creative tabs (wood, arched wood, stone, iron, copper,
-glazed, tinted glass, house doors, fence gates). Names and tooltips are in English, Dutch, Vlaams, German, French and Spanish
+open and close. The doors are in five creative tabs: wood, glass (glazed and tinted), house doors, stone and
+metal (stone, iron, copper), fence gates. In a tab each material starts a row of its own: its
+eighteen sizes from two to four tall fill two rows of nine. The arched doors of every material
+follow, and the doors of one block close the tab. Names and tooltips are in English, Dutch, Vlaams, German, French and Spanish
 (`lang.py`), and each item's tooltip gives its size. Breaking any cell breaks the whole door and drops one
 item (stone, iron and copper need a pickaxe).
 
@@ -176,7 +178,8 @@ time they hold what it is made from, a step at a time.
 | a family's first Grand Door (`door_1x2`) | every taller, wider, split and arched door of that family |
 | a vanilla fence gate, or iron bars | the wide fence gates of that wood, or of iron |
 
-In the recipe book the doors of one family and kind share one button; its other sizes are on
+The recipes are in the Redstone tab of the recipe book, where vanilla keeps its doors and
+fence gates. The doors of one family and kind share one button; its other sizes are on
 right-click. One advancement on the Minecraft tab, "Wider Than a Door", is in sight from the
 start and gives the hint: a door on its own in the grid, then two or three together. Holding
 any Grand Door earns it.
@@ -199,6 +202,11 @@ Recipes, all shapeless unless said:
 | `door_1x3`, `door_1x4` | the `1x2` and one or two more planks, stones, iron ingots, iron bars, copper ingots or (glazed) glass panes |
 | arched `1x3`, `1x4` | the same and a slab of the wood, or an iron or copper nugget (stone needs nothing extra) |
 | any wider door | that many doors 1 wide of the same height and kind, and a stick to make it split |
+
+The stonecutter turns a stone, iron or copper door (and the iron fence gate) into the other
+shapes of the same width and height: split or one leaf, flat or arched. Like vanilla's
+stonecutter recipes they need no unlocking. It never makes a door bigger, and wooden doors stay
+on the crafting table.
 
 ## Cost
 
@@ -250,6 +258,9 @@ GD_GALLERY=all ./gradlew runClientGameTest
 re-takes only those. With `-PextraMods=<folder>` holding Sodium and Iris, and `GD_SHADER` naming a
 shader pack zip, the scenes are taken with that shader; the catalogue always in vanilla light, so
 the colours are true. The pictures land in `build/run/clientGameTest/screenshots`.
+
+`MenuShots` (with `GD_MENUS=1`) takes pictures of the menus instead: every creative tab, and
+the stonecutter with an iron door in it.
 
 ## How it works
 
